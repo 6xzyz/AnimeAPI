@@ -113,3 +113,29 @@ func (s *Storage) updateWalletOf(uid int64, money int) (err error) {
 		Money: money,
 	})
 }
+
+// GetOrCreateAccount 获取或创建账户
+func GetOrCreateAccount(uid int64) *Account {
+	account, ok := accounts[uid]
+	if !ok {
+		account = &Account{
+			UserID:         uid,
+			CurrentBalance: 0,
+			FixedDeposits:  []FixedDeposit{},
+			Loans:          []Loan{},
+			LastUpdate:     time.Now(),
+		}
+		accounts[uid] = account
+	}
+	return account
+}
+
+// HasActiveLoan 检查是否有未还清的贷款
+func HasActiveLoan(account *Account) bool {
+	for _, loan := range account.Loans {
+		if loan.RepaidAmount < loan.Amount {
+			return true
+		}
+	}
+	return false
+}
